@@ -1,41 +1,27 @@
 import fileinput
 import re
 
-from utils import chunks
-
-
 def solve_barcode(barcode):
-    barcode = barcode.replace('?', '.')
     for n in range(1, len(barcode) + 1):
-        substring = list(barcode[:n])
+        good = True
+        for i in range(n):
+            match = barcode[i]
+            j = i + n
+            while j < len(barcode):
+                if match == '?' and barcode[j] != '?':
+                    match = barcode[j]
+                elif match != barcode[j] and barcode[j] != '?':
+                    good = False
+                    break
 
-        # Optimistically try to resolve all `?`s in the substring
-        # by looking ahead in the barcode and "forcing" values.
-        for i, c in enumerate(substring):
-            if c == '.':
-                ii = i
-                while ii < len(barcode):
-                    if barcode[ii] != '.':
-                        substring[i] = barcode[ii]
-                        break
+                j += n
 
-                    ii += len(substring)
-
-        substring = ''.join(substring)
-
-        # Treat the substring as a regex and match chunks.
-        pat = ''
-        for c in substring:
-            pat += '[{}.]'.format(c)
-
-        rr = re.compile(pat)
-        for c in chunks(barcode, len(substring)):
-            c += '.' * (len(substring) - len(c))
-            if not re.match(rr, c):
+            if not good:
                 break
 
-        else:
-            return len(substring)
+        if good:
+            return n
+
 
     return len(barcode)
 
