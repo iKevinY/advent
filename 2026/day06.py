@@ -1,8 +1,6 @@
 import fileinput
 from collections import deque, defaultdict
 
-from utils import rotated
-
 
 # Read problem input.
 GRAPH = defaultdict(set)
@@ -106,7 +104,6 @@ def next_corners(row):
     return aa, bb
 
 # Repeat this operation until we have tiled the entire matrix.
-
 while True:
     row = bfs2(a, b)
     SEEN_MATRIX |= set(row)
